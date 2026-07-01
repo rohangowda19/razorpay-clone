@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Login – Razorpay Clone</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:80px 24px 40px;
+  background:linear-gradient(135deg,#0D1117 0%,#0a1929 60%,#072654 100%)}
+.auth-card{width:100%;max-width:440px;background:var(--surface);
+  border:1px solid var(--border);border-radius:20px;padding:40px}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;
+  font-size:22px;font-weight:800;color:#fff}
+.auth-logo-ic{width:36px;height:36px;background:var(--blue);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:18px}
+.auth-title{font-size:26px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--muted);margin-bottom:32px}
+.auth-footer{text-align:center;margin-top:24px;font-size:14px;color:var(--muted)}
+.auth-footer a{color:var(--blue);font-weight:600}
+.auth-footer a:hover{text-decoration:underline}
+.input-icon{position:relative}
+.input-icon .form-input{padding-right:44px}
+.input-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-ic">⚡</div>razorpay
+    </div>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">Login to your merchant dashboard</p>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input id="email" class="form-input" type="email" placeholder="you@company.com" required/>
+        <span class="form-error" id="email-err"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon">
+          <input id="password" class="form-input" type="password" placeholder="••••••••" required/>
+          <button type="button" class="input-toggle" id="togglePwd">👁</button>
+        </div>
+        <span class="form-error" id="pwd-err"></span>
+      </div>
+      <button type="submit" class="btn btn-primary" id="submitBtn"
+        style="width:100%;margin-top:8px;padding:14px">
+        Login to Dashboard →
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="/register">Sign up free</a>
+    </div>
+    <div class="auth-footer" style="margin-top:12px">
+      <a href="/" style="color:var(--muted)">← Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script>
+// Redirect if already logged in
+if (API.getToken()) location.href = '/dashboard';
+
+document.getElementById('togglePwd').addEventListener('click', () => {
+  const pwd = document.getElementById('password');
+  pwd.type = pwd.type === 'password' ? 'text' : 'password';
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn   = document.getElementById('submitBtn');
+  const email = document.getElementById('email').value.trim();
+  const pwd   = document.getElementById('password').value;
+
+  btn.disabled = true;
+  btn.textContent = 'Logging in…';
+
+  const res = await API.post('/auth/login', { email, password: pwd });
+
+  if (res?.ok) {
+    API.setToken(res.data.token);
+    API.setUser(res.data.user);
+    toast('Login successful! Redirecting…', 'success');
+    setTimeout(() => location.href = '/dashboard', 900);
+  } else {
+    toast(res?.data?.message || 'Login failed', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Login to Dashboard →';
+  }
+});
+</script>
+</body>
+</html>

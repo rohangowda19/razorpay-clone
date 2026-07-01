@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Make Payment – Razorpay Clone</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{padding-top:64px}
+.pay-wrap{max-width:1100px;margin:0 auto;padding:48px 24px;
+  display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:start}
+.pay-left h1{font-size:clamp(26px,3vw,38px);font-weight:800;
+  letter-spacing:-1px;margin-bottom:10px}
+.pay-left p{font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:32px}
+.steps{display:flex;flex-direction:column;gap:16px;margin-bottom:36px}
+.step{display:flex;align-items:flex-start;gap:14px}
+.step-n{width:28px;height:28px;border-radius:50%;background:rgba(45,118,233,.15);
+  border:1px solid rgba(45,118,233,.3);color:var(--blue);font-size:12px;
+  font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-t{font-size:14px;font-weight:600;color:#fff}
+.step-d{font-size:13px;color:var(--muted)}
+
+.pay-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px}
+.pay-card-title{font-size:18px;font-weight:800;letter-spacing:-.3px;
+  margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.pay-card-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+.amount-display{background:rgba(45,118,233,.06);border:1px solid rgba(45,118,233,.2);
+  border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;
+  justify-content:space-between;align-items:center}
+.ad-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.ad-val{font-size:24px;font-weight:800;color:#fff;letter-spacing:-1px}
+.methods-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.method-chip{background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:.2s}
+.method-chip:hover{border-color:var(--blue);background:rgba(45,118,233,.06)}
+.method-chip .ic{font-size:20px;margin-bottom:4px}
+.method-chip .nm{font-size:11px;color:var(--muted);font-weight:600}
+.divider{display:flex;align-items:center;gap:12px;margin:0 0 24px;color:var(--muted);font-size:13px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.secured{display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12px;color:var(--muted);margin-top:16px}
+@media(max-width:768px){
+  .pay-wrap{grid-template-columns:1fr;padding:32px 16px}
+  .methods-row{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/"><div class="nav-logo-icon">⚡</div>razorpay</a>
+    <div class="nav-links">
+      <a class="nav-link" href="/dashboard">Dashboard</a>
+      <a class="nav-link active" href="/payment">New Payment</a>
+      <a class="nav-link" href="/transactions">Transactions</a>
+    </div>
+    <div class="nav-actions">
+      <a id="nav-dashboard" class="btn btn-ghost btn-sm" href="/dashboard" style="display:none">Dashboard</a>
+      <a id="nav-login"    class="btn btn-ghost btn-sm" href="/login">Login</a>
+      <a id="nav-register" class="btn btn-primary btn-sm" href="/register">Sign Up</a>
+      <button id="nav-logout" class="btn btn-ghost btn-sm" onclick="logout()" style="display:none">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="pay-wrap">
+  <!-- Left info -->
+  <div class="pay-left">
+    <h1>Test a Real Payment</h1>
+    <p>This demo uses the actual Razorpay checkout in test mode. No real money is charged. Use the test card below.</p>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div><div class="step-t">Fill the form</div><div class="step-d">Enter amount and customer details</div></div></div>
+      <div class="step"><div class="step-n">2</div><div><div class="step-t">Backend creates an order</div><div class="step-d">Express calls Razorpay API → saves order in MongoDB</div></div></div>
+      <div class="step"><div class="step-n">3</div><div><div class="step-t">Razorpay checkout opens</div><div class="step-d">Customer pays via UPI / Card / Netbanking</div></div></div>
+      <div class="step"><div class="step-n">4</div><div><div class="step-t">Backend verifies & captures</div><div class="step-d">HMAC signature check → payment saved in MongoDB</div></div></div>
+    </div>
+    <div class="card card-sm" style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--blue)">🧪 Test Card Details</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.8">
+        Card: <strong style="color:#fff">4111 1111 1111 1111</strong><br/>
+        Expiry: <strong style="color:#fff">Any future date</strong><br/>
+        CVV: <strong style="color:#fff">Any 3 digits</strong><br/>
+        OTP: <strong style="color:#fff">1234</strong>
+      </div>
+    </div>
+    <div class="card card-sm">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--blue)">📱 Test UPI ID</div>
+      <div style="font-size:13px;color:var(--muted)">
+        UPI: <strong style="color:#fff">success@razorpay</strong> (always succeeds)<br/>
+        UPI: <strong style="color:#fff">failure@razorpay</strong> (always fails)
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Form -->
+  <div class="pay-card">
+    <div class="pay-card-title">💳 Create Payment</div>
+    <div class="pay-card-sub">Fill in the details and hit Pay to open Razorpay checkout</div>
+
+    <div class="methods-row">
+      <div class="method-chip"><div class="ic">📱</div><div class="nm">UPI</div></div>
+      <div class="method-chip"><div class="ic">💳</div><div class="nm">Card</div></div>
+      <div class="method-chip"><div class="ic">🏦</div><div class="nm">Netbanking</div></div>
+      <div class="method-chip"><div class="ic">👛</div><div class="nm">Wallet</div></div>
+    </div>
+
+    <div class="divider">Payment Details</div>
+
+    <form id="payForm" autocomplete="off">
+      <div class="form-group">
+        <label class="form-label">Amount (₹) *</label>
+        <input id="amount" class="form-input" type="number" placeholder="e.g. 499" min="1" required/>
+      </div>
+      <div class="grid-2" style="gap:12px">
+        <div class="form-group">
+          <label class="form-label">Customer Name</label>
+          <input id="cname" class="form-input" type="text" placeholder="Rahul Sharma"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input id="cphone" class="form-input" type="tel" placeholder="+91 9999999999"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Customer Email</label>
+        <input id="cemail" class="form-input" type="email" placeholder="rahul@example.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input id="desc" class="form-input" type="text" placeholder="Order #1234 – Product Name"/>
+      </div>
+
+      <div class="amount-display" id="amtDisplay" style="display:none">
+        <div><div class="ad-label">You are paying</div></div>
+        <div class="ad-val" id="amtVal">₹0</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="payBtn" style="width:100%;padding:15px;font-size:16px">
+        💳 Proceed to Pay
+      </button>
+    </form>
+
+    <div class="secured">🔒 Payments secured by Razorpay · PCI DSS Compliant</div>
+  </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="/app.js"></script>
+<script>
+// Show live amount preview
+document.getElementById('amount').addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  const box = document.getElementById('amtDisplay');
+  if (v > 0) {
+    box.style.display = 'flex';
+    document.getElementById('amtVal').textContent = rupees(v);
+  } else {
+    box.style.display = 'none';
+  }
+});
+
+document.getElementById('payForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!API.getToken()) {
+    toast('Please login first to make a payment', 'info');
+    setTimeout(() => location.href = '/login?next=/payment', 1200);
+    return;
+  }
+
+  const btn    = document.getElementById('payBtn');
+  const amount = parseFloat(document.getElementById('amount').value);
+  const name   = document.getElementById('cname').value.trim();
+  const email  = document.getElementById('cemail').value.trim();
+  const phone  = document.getElementById('cphone').value.trim();
+  const desc   = document.getElementById('desc').value.trim();
+
+  if (!amount || amount < 1) { toast('Enter a valid amount (min ₹1)', 'error'); return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Creating order…';
+
+  // Step 1 — create order on backend
+  const res = await API.post('/payments/create-order', {
+    amount, currency: 'INR',
+    customerName: name, customerEmail: email, customerPhone: phone, description: desc,
+  });
+
+  if (!res?.ok) {
+    toast(res?.data?.message || 'Failed to create order', 'error');
+    btn.disabled = false;
+    btn.textContent = '💳 Proceed to Pay';
+    return;
+  }
+
+  const { order, key, prefill } = res.data;
+
+  // Step 2 — open Razorpay checkout
+  const rzp = new Razorpay({
+    key,
+    amount:      order.amount,
+    currency:    order.currency,
+    order_id:    order.id,
+    name:        'Razorpay Clone',
+    description: desc || 'Payment',
+    image:       '',
+    prefill,
+    theme:       { color: '#2D76E9' },
+
+    handler: async (response) => {
+      btn.textContent = '⏳ Verifying payment…';
+
+      // Step 3 — verify on backend
+      const vRes = await API.post('/payments/verify', {
+        razorpay_order_id:   response.razorpay_order_id,
+        razorpay_payment_id: response.razorpay_payment_id,
+        razorpay_signature:  response.razorpay_signature,
+      });
+
+      if (vRes?.ok) {
+        location.href = `/success?payment_id=${response.razorpay_payment_id}&amount=${amount}`;
+      } else {
+        toast(vRes?.data?.message || 'Payment verification failed', 'error');
+        btn.disabled = false;
+        btn.textContent = '💳 Proceed to Pay';
+      }
+    },
+
+    modal: {
+      ondismiss: () => {
+        btn.disabled = false;
+        btn.textContent = '💳 Proceed to Pay';
+        toast('Payment cancelled', 'info');
+      },
+    },
+  });
+
+  rzp.open();
+});
+</script>
+</body>
+</html>

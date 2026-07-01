@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard – Razorpay Clone</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{padding-top:64px}
+.dash-wrap{max-width:1280px;margin:0 auto;padding:36px 24px}
+.dash-top{display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:32px;flex-wrap:wrap;gap:16px}
+.dash-greeting{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.dash-greeting span{color:var(--blue)}
+.dash-sub{font-size:14px;color:var(--muted);margin-top:4px}
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px}
+.stat-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:22px;transition:.2s}
+.stat-card:hover{border-color:rgba(45,118,233,.3);transform:translateY(-2px)}
+.stat-icon{font-size:24px;margin-bottom:12px}
+.stat-label{font-size:12px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.7px;margin-bottom:6px}
+.stat-value{font-size:26px;font-weight:800;letter-spacing:-1px;color:#fff}
+.stat-delta{font-size:12px;margin-top:6px}
+.delta-up{color:var(--green)}
+.delta-dn{color:var(--red)}
+
+/* Chart */
+.chart-section{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:32px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px}
+.chart-title{font-size:15px;font-weight:700;margin-bottom:20px;
+  display:flex;justify-content:space-between;align-items:center}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:160px;padding-bottom:4px}
+.ch-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.ch-bar{width:100%;border-radius:4px 4px 0 0;background:rgba(45,118,233,.25);
+  transition:background .2s;cursor:pointer;min-width:8px}
+.ch-bar:hover,.ch-bar.today{background:var(--blue)}
+.ch-label{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:100%;text-align:center}
+
+/* Method breakdown */
+.method-item{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.method-item:last-child{border-bottom:none}
+.method-left{display:flex;align-items:center;gap:10px}
+.method-ic{font-size:18px;width:32px;text-align:center}
+.method-nm{font-size:14px;font-weight:500}
+.method-bar-wrap{flex:1;height:4px;background:rgba(255,255,255,.06);
+  border-radius:2px;margin:0 12px}
+.method-bar-fill{height:100%;border-radius:2px;background:var(--blue)}
+.method-pct{font-size:12px;font-weight:700;color:var(--blue);min-width:32px;text-align:right}
+
+/* Recent txns */
+.recent-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:24px;margin-bottom:32px}
+.recent-title{font-size:15px;font-weight:700;margin-bottom:20px;
+  display:flex;justify-content:space-between;align-items:center}
+.txn-row{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.txn-row:last-child{border-bottom:none}
+.txn-info{display:flex;align-items:center;gap:12px}
+.txn-av{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;flex-shrink:0}
+.txn-name{font-size:14px;font-weight:600;color:#fff}
+.txn-meta{font-size:12px;color:var(--muted)}
+.txn-right{text-align:right}
+.txn-amt{font-size:15px;font-weight:700;color:var(--green)}
+.txn-time{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Quick actions */
+.qa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+.qa-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:20px;text-align:center;transition:.2s;cursor:pointer;text-decoration:none;display:block}
+.qa-card:hover{border-color:rgba(45,118,233,.4);transform:translateY(-3px)}
+.qa-ic{font-size:28px;margin-bottom:10px}
+.qa-t{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px}
+.qa-s{font-size:12px;color:var(--muted)}
+
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-ic{font-size:48px;margin-bottom:16px}
+.empty-t{font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px}
+
+@media(max-width:1024px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-section{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .stat-grid,.qa-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/"><div class="nav-logo-icon">⚡</div>razorpay</a>
+    <div class="nav-links">
+      <a class="nav-link active" href="/dashboard">Dashboard</a>
+      <a class="nav-link" href="/payment">New Payment</a>
+      <a class="nav-link" href="/transactions">Transactions</a>
+    </div>
+    <div class="nav-actions">
+      <span id="nav-user" style="font-size:14px;color:var(--muted)"></span>
+      <a id="nav-dashboard" class="btn btn-ghost btn-sm" href="/dashboard" style="display:none">Dashboard</a>
+      <a id="nav-login"    class="btn btn-ghost btn-sm" href="/login">Login</a>
+      <a id="nav-register" class="btn btn-primary btn-sm" href="/register">Sign Up</a>
+      <button id="nav-logout" class="btn btn-ghost btn-sm" onclick="logout()" style="display:none">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-wrap">
+  <!-- Top -->
+  <div class="dash-top">
+    <div>
+      <div class="dash-greeting">Good day, <span id="userName">Merchant</span> 👋</div>
+      <div class="dash-sub">Here's your business snapshot for today</div>
+    </div>
+    <a class="btn btn-primary" href="/payment">+ New Payment</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid" id="statGrid">
+    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-label">Total Revenue</div><div class="stat-value" id="s-rev">—</div><div class="stat-delta" id="s-rev-d"></div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Total Payments</div><div class="stat-value" id="s-txn">—</div><div class="stat-delta" id="s-txn-d"></div></div>
+    <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-label">This Month</div><div class="stat-value" id="s-month">—</div><div class="stat-delta" id="s-growth"></div></div>
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-label">Last Month</div><div class="stat-value" id="s-last">—</div></div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="qa-grid">
+    <a class="qa-card" href="/payment"><div class="qa-ic">💳</div><div class="qa-t">Create Payment</div><div class="qa-s">Generate a new order</div></a>
+    <a class="qa-card" href="/transactions"><div class="qa-ic">📋</div><div class="qa-t">All Transactions</div><div class="qa-s">View & manage payments</div></a>
+    <a class="qa-card" href="/transactions?tab=orders"><div class="qa-ic">📦</div><div class="qa-t">Orders</div><div class="qa-s">Track order statuses</div></a>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-section">
+    <div class="chart-card">
+      <div class="chart-title">
+        <span>Revenue — Last 30 Days</span>
+        <span style="font-size:12px;color:var(--muted)" id="chartTotal"></span>
+      </div>
+      <div class="chart-bars" id="chartBars"><div class="center-spinner"><div class="spinner"></div></div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Payment Methods</div>
+      <div id="methodList"><div class="center-spinner"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+
+  <!-- Recent -->
+  <div class="recent-card">
+    <div class="recent-title">
+      <span>Recent Payments</span>
+      <a href="/transactions" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    <div id="recentList"><div class="center-spinner"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script>
+requireAuth();
+
+const user = API.getUser();
+if (user) document.getElementById('userName').textContent = user.name.split(' ')[0];
+
+async function loadDashboard() {
+  const res = await API.get('/payments/analytics');
+  if (!res?.ok) { toast('Failed to load analytics', 'error'); return; }
+
+  const a = res.data.analytics;
+
+  // Stats
+  document.getElementById('s-rev').textContent   = rupees(a.totalRevenue);
+  document.getElementById('s-txn').textContent   = a.totalTransactions.toLocaleString('en-IN');
+  document.getElementById('s-month').textContent = rupees(a.thisMonthRevenue);
+  document.getElementById('s-last').textContent  = rupees(a.lastMonthRevenue);
+
+  const g = a.growth;
+  document.getElementById('s-growth').innerHTML =
+    `<span class="${g >= 0 ? 'delta-up' : 'delta-dn'}">${g >= 0 ? '↑' : '↓'} ${Math.abs(g)}% vs last month</span>`;
+  document.getElementById('s-txn-d').innerHTML =
+    `<span class="delta-up">↑ ${a.thisMonthTransactions} this month</span>`;
+
+  // Chart
+  const bars = document.getElementById('chartBars');
+  bars.innerHTML = '';
+  const daily = a.dailyRevenue || [];
+  if (daily.length === 0) {
+    bars.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:40px">No data yet</div>';
+  } else {
+    const max = Math.max(...daily.map(d => d.total), 1);
+    const today = new Date().toISOString().slice(0, 10);
+    daily.forEach(d => {
+      const pct = Math.max((d.total / max) * 100, 4);
+      const label = d._id.slice(5); // MM-DD
+      const wrap = document.createElement('div');
+      wrap.className = 'ch-bar-wrap';
+      wrap.title = `${d._id}: ${rupees(d.total)} (${d.count} payments)`;
+      wrap.innerHTML = `
+        <div class="ch-bar ${d._id === today ? 'today' : ''}" style="height:${pct}%"></div>
+        <div class="ch-label">${label}</div>
+      `;
+      bars.appendChild(wrap);
+    });
+    const total = daily.reduce((s, d) => s + d.total, 0);
+    document.getElementById('chartTotal').textContent = rupees(total);
+  }
+
+  // Methods
+  const ml = document.getElementById('methodList');
+  ml.innerHTML = '';
+  const methods = a.methodBreakdown || [];
+  if (methods.length === 0) {
+    ml.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:20px">No payments yet</p>';
+  } else {
+    const maxM = Math.max(...methods.map(m => m.total), 1);
+    const icons = { upi:'📱', card:'💳', netbanking:'🏦', wallet:'👛', emi:'📅' };
+    methods.forEach(m => {
+      const pct = ((m.total / maxM) * 100).toFixed(0);
+      ml.innerHTML += `
+        <div class="method-item">
+          <div class="method-left">
+            <span class="method-ic">${icons[m._id]||'💰'}</span>
+            <span class="method-nm">${m._id||'other'}</span>
+          </div>
+          <div class="method-bar-wrap"><div class="method-bar-fill" style="width:${pct}%"></div></div>
+          <span class="method-pct">${pct}%</span>
+        </div>`;
+    });
+  }
+
+  // Recent
+  const rl = document.getElementById('recentList');
+  const payments = a.recentPayments || [];
+  if (payments.length === 0) {
+    rl.innerHTML = '<div class="empty"><div class="empty-ic">💳</div><div class="empty-t">No payments yet</div><p>Create your first payment to see it here.</p></div>';
+  } else {
+    rl.innerHTML = payments.map(p => {
+      const name = p.order?.customerName || p.email || 'Customer';
+      const desc = p.order?.description || p.method || '';
+      const icon = methodIcon(p.method);
+      const bg = { upi:'rgba(45,118,233,.15)', card:'rgba(124,58,237,.15)', netbanking:'rgba(0,209,122,.1)', wallet:'rgba(245,158,11,.1)', emi:'rgba(248,113,113,.1)' }[p.method] || 'rgba(45,118,233,.15)';
+      return `
+        <div class="txn-row">
+          <div class="txn-info">
+            <div class="txn-av" style="background:${bg}">${icon}</div>
+            <div><div class="txn-name">${name}</div><div class="txn-meta">${desc} · ${p.razorpayPaymentId}</div></div>
+          </div>
+          <div class="txn-right">
+            <div class="txn-amt">+${rupees(p.amountInRupees)}</div>
+            <div class="txn-time">${fmtDate(p.createdAt)}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

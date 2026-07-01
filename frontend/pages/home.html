@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Razorpay Clone – Home</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:64px;
+  background:linear-gradient(135deg,#0D1117 0%,#0a1929 50%,#072654 100%);
+  position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(45,118,233,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(45,118,233,.04) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none}
+.glow{position:absolute;border-radius:50%;pointer-events:none}
+.g1{width:700px;height:700px;top:-200px;right:-100px;
+  background:radial-gradient(circle,rgba(45,118,233,.2),transparent 70%);
+  animation:pulse 6s ease-in-out infinite}
+.g2{width:500px;height:500px;bottom:-100px;left:-100px;
+  background:radial-gradient(circle,rgba(124,58,237,.15),transparent 70%);
+  animation:pulse 8s ease-in-out infinite 2s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.hero-inner{max-width:1280px;margin:0 auto;padding:80px 24px;
+  display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;
+  position:relative;z-index:2;width:100%}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(45,118,233,.12);border:1px solid rgba(45,118,233,.3);
+  border-radius:100px;padding:5px 14px;font-size:12px;font-weight:700;
+  color:var(--blue);text-transform:uppercase;letter-spacing:.5px;margin-bottom:20px}
+h1{font-size:clamp(36px,4.5vw,58px);font-weight:900;letter-spacing:-2px;
+  line-height:1.1;margin-bottom:20px}
+h1 span{background:linear-gradient(135deg,#60a5fa,#2D76E9);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{font-size:18px;color:var(--muted);margin-bottom:36px;
+  line-height:1.75;max-width:480px}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:48px}
+.stats{display:flex;gap:40px;flex-wrap:wrap}
+.stat-n{font-size:28px;font-weight:900;color:#fff;letter-spacing:-1px}
+.stat-l{font-size:12px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.5px;margin-top:2px}
+
+/* Dashboard mockup */
+.mockup{background:#131f35;border:1px solid var(--border);border-radius:20px;
+  padding:24px;box-shadow:0 32px 80px rgba(0,0,0,.6);
+  animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.mk-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.mk-t{font-size:14px;font-weight:700;color:#fff}
+.mk-live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);
+  animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.mk-amt{font-size:32px;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:4px}
+.mk-grow{font-size:13px;color:var(--green);margin-bottom:18px}
+.chart{height:80px;display:flex;align-items:flex-end;gap:3px;margin-bottom:18px}
+.bar{flex:1;border-radius:3px 3px 0 0;background:#1a3a6e;min-width:6px}
+.bar.hi{background:var(--blue)}
+.txn{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.txn:last-child{margin-bottom:0}
+.txn-l{display:flex;align-items:center;gap:10px}
+.ti{width:30px;height:30px;border-radius:8px;display:flex;
+  align-items:center;justify-content:center;font-size:13px}
+.tn{font-size:13px;font-weight:500;color:#fff}
+.tm{font-size:11px;color:var(--muted)}
+.ta{font-size:13px;font-weight:700;color:var(--green)}
+
+/* Sections */
+section{padding:100px 24px}
+.sec-inner{max-width:1280px;margin:0 auto}
+.sec-ey{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;
+  letter-spacing:1.5px;margin-bottom:12px}
+.sec-h{font-size:clamp(28px,3.5vw,44px);font-weight:800;
+  letter-spacing:-1.5px;margin-bottom:16px}
+.sec-s{font-size:17px;color:var(--muted);line-height:1.7;
+  max-width:540px;margin-bottom:52px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feat{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:28px;transition:.2s}
+.feat:hover{border-color:rgba(45,118,233,.4);transform:translateY(-4px)}
+.feat-ic{font-size:36px;margin-bottom:16px}
+.feat-t{font-size:18px;font-weight:700;margin-bottom:8px;letter-spacing:-.3px}
+.feat-d{font-size:14px;color:var(--muted);line-height:1.7}
+
+.methods-sec{background:#090f1a}
+.pill-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:48px}
+.pill{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px 22px;display:flex;align-items:center;gap:10px;
+  font-size:14px;font-weight:600;color:#fff;transition:.2s}
+.pill:hover{border-color:var(--blue);transform:translateY(-2px)}
+.pill span{font-size:22px}
+
+.cta-sec{padding:100px 24px;text-align:center;
+  background:linear-gradient(135deg,#072654,#0a1929);position:relative;overflow:hidden}
+.cta-sec::before{content:'';position:absolute;width:600px;height:400px;
+  background:radial-gradient(circle,rgba(45,118,233,.15),transparent 70%);
+  top:-100px;left:50%;transform:translateX(-50%);pointer-events:none}
+.cta-sec h2{font-size:clamp(30px,4vw,50px);font-weight:900;
+  letter-spacing:-2px;margin-bottom:14px;position:relative;z-index:1}
+.cta-sec p{font-size:18px;color:var(--muted);margin-bottom:36px;
+  position:relative;z-index:1}
+.cta-btns{display:flex;gap:14px;justify-content:center;
+  flex-wrap:wrap;position:relative;z-index:1}
+footer.ft{background:#060d16;border-top:1px solid var(--border);
+  padding:40px 24px;text-align:center;color:var(--muted);font-size:14px}
+
+@media(max-width:1024px){
+  .hero-inner{grid-template-columns:1fr;text-align:center}
+  .ctas,.stats{justify-content:center}
+  .sub{margin-left:auto;margin-right:auto}
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){.feat-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/"><div class="nav-logo-icon">⚡</div>razorpay</a>
+    <div class="nav-links">
+      <a class="nav-link active" href="/">Home</a>
+      <a class="nav-link" href="/payment">Demo Payment</a>
+      <a class="nav-link" href="/transactions">Transactions</a>
+    </div>
+    <div class="nav-actions">
+      <a id="nav-dashboard" class="btn btn-ghost btn-sm" href="/dashboard" style="display:none">Dashboard</a>
+      <a id="nav-login"    class="btn btn-ghost btn-sm" href="/login">Login</a>
+      <a id="nav-register" class="btn btn-primary btn-sm" href="/register">Sign Up Free</a>
+      <button id="nav-logout" class="btn btn-ghost btn-sm" onclick="logout()" style="display:none">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">🇮🇳 Full-Stack Payment Platform</div>
+      <h1>Payments built for <span>India's fastest growing</span> businesses</h1>
+      <p class="sub">Accept UPI, Cards, Netbanking, Wallets & EMI. Real Razorpay API. MongoDB backend. JWT auth. Go live in 3 days.</p>
+      <div class="ctas">
+        <a class="btn btn-primary btn-lg" href="/register">Start for Free →</a>
+        <a class="btn btn-ghost btn-lg" href="/payment">Try Demo Payment</a>
+      </div>
+      <div class="stats">
+        <div><div class="stat-n">10M+</div><div class="stat-l">Businesses</div></div>
+        <div><div class="stat-n">100+</div><div class="stat-l">Payment Methods</div></div>
+        <div><div class="stat-n">99.99%</div><div class="stat-l">Uptime</div></div>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mk-h">
+        <span class="mk-t">Revenue Dashboard</span>
+        <span class="mk-live"><span class="dot"></span>Live</span>
+      </div>
+      <div class="mk-amt">₹28,47,650</div>
+      <div class="mk-grow">↑ 24.5% vs last month</div>
+      <div class="chart" id="chart"></div>
+      <div class="txn"><div class="txn-l"><div class="ti" style="background:rgba(45,118,233,.15)">📱</div><div><div class="tn">Priya Sharma</div><div class="tm">UPI · just now</div></div></div><span class="ta">+₹2,499</span></div>
+      <div class="txn"><div class="txn-l"><div class="ti" style="background:rgba(124,58,237,.15)">💳</div><div><div class="tn">TechCorp Ltd</div><div class="tm">Card · 2m ago</div></div></div><span class="ta">+₹15,000</span></div>
+      <div class="txn"><div class="txn-l"><div class="ti" style="background:rgba(0,209,122,.12)">🏦</div><div><div class="tn">Rahul Gupta</div><div class="tm">Netbanking · 5m ago</div></div></div><span class="ta">+₹8,750</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg)">
+  <div class="sec-inner">
+    <p class="sec-ey">Features</p>
+    <h2 class="sec-h">Everything in one stack</h2>
+    <p class="sec-s">Real Razorpay API integration, MongoDB persistence, JWT auth, webhook handling and a live analytics dashboard.</p>
+    <div class="feat-grid">
+      <div class="feat"><div class="feat-ic">⚡</div><h3 class="feat-t">Order Creation</h3><p class="feat-d">Backend creates Razorpay orders, stores them in MongoDB, returns the order ID to the frontend checkout.</p></div>
+      <div class="feat"><div class="feat-ic">🔒</div><h3 class="feat-t">Signature Verification</h3><p class="feat-d">HMAC SHA-256 verification of every payment. Only verified payments are captured and saved.</p></div>
+      <div class="feat"><div class="feat-ic">📊</div><h3 class="feat-t">Analytics Dashboard</h3><p class="feat-d">Real revenue charts, method breakdown, daily trends and recent transactions — all from MongoDB aggregations.</p></div>
+      <div class="feat"><div class="feat-ic">🔄</div><h3 class="feat-t">Refund API</h3><p class="feat-d">Full or partial refunds via Razorpay API, with status synced back to the order and payment documents.</p></div>
+      <div class="feat"><div class="feat-ic">📡</div><h3 class="feat-t">Webhook Handler</h3><p class="feat-d">Handles payment.captured and payment.failed events with proper signature validation from Razorpay.</p></div>
+      <div class="feat"><div class="feat-ic">👤</div><h3 class="feat-t">JWT Authentication</h3><p class="feat-d">Merchant registration, login, and protected API routes using JSON Web Tokens and bcrypt password hashing.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="methods-sec">
+  <div class="sec-inner" style="text-align:center">
+    <p class="sec-ey">Payment Methods</p>
+    <h2 class="sec-h">Accept payments 100+ ways</h2>
+    <div class="pill-wrap">
+      <div class="pill"><span>📱</span>UPI</div>
+      <div class="pill"><span>💳</span>Credit Cards</div>
+      <div class="pill"><span>🏧</span>Debit Cards</div>
+      <div class="pill"><span>🏦</span>Net Banking</div>
+      <div class="pill"><span>👛</span>Wallets</div>
+      <div class="pill"><span>📅</span>EMI</div>
+      <div class="pill"><span>🌍</span>International</div>
+      <div class="pill"><span>🔗</span>Payment Links</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-sec">
+  <h2>Ready to start accepting payments?</h2>
+  <p>Create your merchant account and go live in minutes.</p>
+  <div class="cta-btns">
+    <a class="btn btn-primary btn-lg" href="/register">Create Free Account →</a>
+    <a class="btn btn-ghost btn-lg" href="/payment">Try Demo First</a>
+  </div>
+</section>
+
+<footer class="ft">© 2024 Razorpay Clone · Node.js + Express + MongoDB · For Educational Use</footer>
+
+<script src="/app.js"></script>
+<script>
+const c = document.getElementById('chart');
+[20,40,30,60,35,75,50,85,45,70,60,90,55,95,65,88].forEach((h,i)=>{
+  const b=document.createElement('div');
+  b.className='bar'+(h>70?' hi':'');
+  b.style.height=h+'%';
+  c.appendChild(b);
+});
+</script>
+</body>
+</html>

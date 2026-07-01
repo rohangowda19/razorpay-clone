@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Payment Success – Razorpay Clone</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{padding-top:64px;min-height:100vh;display:flex;flex-direction:column}
+.success-wrap{flex:1;display:flex;align-items:center;justify-content:center;
+  padding:60px 24px;
+  background:linear-gradient(135deg,#0D1117 0%,#0a1929 60%,#072654 100%)}
+.success-card{background:var(--surface);border:1px solid rgba(0,209,122,.2);
+  border-radius:24px;padding:52px 40px;text-align:center;
+  max-width:480px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.tick-circle{width:80px;height:80px;border-radius:50%;
+  background:rgba(0,209,122,.12);border:2px solid rgba(0,209,122,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;margin:0 auto 24px;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.success-title{font-size:28px;font-weight:900;letter-spacing:-1px;margin-bottom:8px;color:#fff}
+.success-sub{font-size:15px;color:var(--muted);margin-bottom:32px;line-height:1.6}
+.info-box{background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:12px;padding:20px;margin-bottom:28px;text-align:left}
+.info-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.info-row:last-child{border-bottom:none}
+.info-label{font-size:13px;color:var(--muted)}
+.info-val{font-size:13px;font-weight:600;color:#fff;font-family:monospace}
+.btn-wrap{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/"><div class="nav-logo-icon">⚡</div>razorpay</a>
+    <div class="nav-links">
+      <a class="nav-link" href="/dashboard">Dashboard</a>
+      <a class="nav-link" href="/payment">New Payment</a>
+      <a class="nav-link" href="/transactions">Transactions</a>
+    </div>
+    <div class="nav-actions">
+      <a id="nav-dashboard" class="btn btn-ghost btn-sm" href="/dashboard" style="display:none">Dashboard</a>
+      <a id="nav-login"    class="btn btn-ghost btn-sm" href="/login">Login</a>
+      <a id="nav-register" class="btn btn-primary btn-sm" href="/register">Sign Up</a>
+      <button id="nav-logout" class="btn btn-ghost btn-sm" onclick="logout()" style="display:none">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="success-wrap">
+  <div class="success-card">
+    <div class="tick-circle">✅</div>
+    <h1 class="success-title">Payment Successful!</h1>
+    <p class="success-sub">Your payment has been verified and captured. The transaction is now saved in your dashboard.</p>
+
+    <div class="info-box">
+      <div class="info-row">
+        <span class="info-label">Payment ID</span>
+        <span class="info-val" id="pid">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Amount Paid</span>
+        <span class="info-val" id="amt" style="color:var(--green)">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Status</span>
+        <span class="badge badge-green">Captured</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Time</span>
+        <span class="info-val" id="time">—</span>
+      </div>
+    </div>
+
+    <div class="btn-wrap">
+      <a class="btn btn-primary" href="/dashboard">View Dashboard</a>
+      <a class="btn btn-ghost"   href="/payment">New Payment</a>
+      <a class="btn btn-ghost"   href="/transactions">Transactions</a>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const pid    = params.get('payment_id') || '—';
+const amt    = parseFloat(params.get('amount') || '0');
+
+document.getElementById('pid').textContent  = pid;
+document.getElementById('amt').textContent  = rupees(amt);
+document.getElementById('time').textContent = new Date().toLocaleString('en-IN');
+</script>
+</body>
+</html>

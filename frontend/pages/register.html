@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Register – Razorpay Clone</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:80px 24px 40px;
+  background:linear-gradient(135deg,#0D1117 0%,#0a1929 60%,#072654 100%)}
+.auth-card{width:100%;max-width:480px;background:var(--surface);
+  border:1px solid var(--border);border-radius:20px;padding:40px}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;
+  font-size:22px;font-weight:800;color:#fff}
+.auth-logo-ic{width:36px;height:36px;background:var(--blue);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:18px}
+.auth-title{font-size:26px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--muted);margin-bottom:32px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.auth-footer{text-align:center;margin-top:24px;font-size:14px;color:var(--muted)}
+.auth-footer a{color:var(--blue);font-weight:600}
+.auth-footer a:hover{text-decoration:underline}
+@media(max-width:480px){.row-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-ic">⚡</div>razorpay
+    </div>
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-sub">Start accepting payments in minutes — free forever</p>
+
+    <form id="regForm" autocomplete="off">
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input id="name" class="form-input" type="text" placeholder="Rahul Sharma" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input id="phone" class="form-input" type="tel" placeholder="+91 9999999999"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Business Name</label>
+        <input id="biz" class="form-input" type="text" placeholder="Acme Pvt Ltd"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address *</label>
+        <input id="email" class="form-input" type="email" placeholder="rahul@acme.com" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <input id="pwd" class="form-input" type="password" placeholder="Min. 6 characters" required minlength="6"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password *</label>
+        <input id="pwd2" class="form-input" type="password" placeholder="Repeat password" required/>
+        <span class="form-error show" id="pwd-match" style="display:none;color:var(--red)">Passwords do not match</span>
+      </div>
+      <button type="submit" class="btn btn-primary" id="submitBtn"
+        style="width:100%;margin-top:8px;padding:14px">
+        Create Account →
+      </button>
+    </form>
+
+    <div class="auth-footer">Already have an account? <a href="/login">Login</a></div>
+    <div class="auth-footer" style="margin-top:10px"><a href="/" style="color:var(--muted)">← Back to Home</a></div>
+  </div>
+</div>
+<script src="/app.js"></script>
+<script>
+if (API.getToken()) location.href = '/dashboard';
+
+document.getElementById('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name  = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const biz   = document.getElementById('biz').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pwd   = document.getElementById('pwd').value;
+  const pwd2  = document.getElementById('pwd2').value;
+  const btn   = document.getElementById('submitBtn');
+  const err   = document.getElementById('pwd-match');
+
+  if (pwd !== pwd2) { err.style.display = 'block'; return; }
+  err.style.display = 'none';
+
+  btn.disabled = true;
+  btn.textContent = 'Creating account…';
+
+  const res = await API.post('/auth/register', { name, phone, businessName: biz, email, password: pwd });
+
+  if (res?.ok) {
+    API.setToken(res.data.token);
+    API.setUser(res.data.user);
+    toast('Account created! Welcome aboard 🎉', 'success');
+    setTimeout(() => location.href = '/dashboard', 900);
+  } else {
+    toast(res?.data?.message || 'Registration failed', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Create Account →';
+  }
+});
+</script>
+</body>
+</html>

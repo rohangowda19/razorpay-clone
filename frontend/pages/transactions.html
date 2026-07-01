@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Transactions – Razorpay Clone</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{padding-top:64px}
+.tx-wrap{max-width:1280px;margin:0 auto;padding:40px 24px}
+.tx-head{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:28px;flex-wrap:wrap;gap:16px}
+.tx-head h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;padding:4px;
+  width:fit-content;margin-bottom:24px}
+.tab{padding:9px 20px;border-radius:7px;font-size:14px;font-weight:600;
+  cursor:pointer;border:none;background:none;color:var(--muted);transition:.2s}
+.tab.active{background:var(--blue);color:#fff}
+
+/* Filters */
+.filters{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.filter-select{background:#0d1b2e;border:1px solid var(--border);border-radius:8px;
+  padding:9px 14px;font-size:13px;color:var(--text);outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--blue)}
+.filter-select option{background:#111827}
+.search-box{flex:1;min-width:200px;background:#0d1b2e;border:1px solid var(--border);
+  border-radius:8px;padding:9px 14px;font-size:13px;color:var(--text);outline:none}
+.search-box:focus{border-color:var(--blue)}
+.search-box::placeholder{color:var(--muted)}
+
+/* Summary row */
+.summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.sum-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:18px}
+.sum-label{font-size:12px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:6px}
+.sum-val{font-size:22px;font-weight:800;letter-spacing:-1px;color:#fff}
+
+/* Refund modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);
+  display:flex;align-items:center;justify-content:center;z-index:500;
+  opacity:0;pointer-events:none;transition:.2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:36px;width:100%;max-width:420px;
+  transform:scale(.95);transition:.2s}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+.modal-btns{display:flex;gap:10px;margin-top:24px}
+
+/* Pagination */
+.pagination{display:flex;gap:8px;justify-content:center;margin-top:24px;
+  align-items:center}
+.pg-btn{background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;
+  cursor:pointer;color:var(--text);transition:.2s}
+.pg-btn:hover{border-color:var(--blue);color:var(--blue)}
+.pg-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.pg-info{font-size:13px;color:var(--muted)}
+
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-ic{font-size:48px;margin-bottom:16px}
+.empty-t{font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/"><div class="nav-logo-icon">⚡</div>razorpay</a>
+    <div class="nav-links">
+      <a class="nav-link" href="/dashboard">Dashboard</a>
+      <a class="nav-link" href="/payment">New Payment</a>
+      <a class="nav-link active" href="/transactions">Transactions</a>
+    </div>
+    <div class="nav-actions">
+      <a id="nav-dashboard" class="btn btn-ghost btn-sm" href="/dashboard" style="display:none">Dashboard</a>
+      <a id="nav-login"    class="btn btn-ghost btn-sm" href="/login">Login</a>
+      <a id="nav-register" class="btn btn-primary btn-sm" href="/register">Sign Up</a>
+      <button id="nav-logout" class="btn btn-ghost btn-sm" onclick="logout()" style="display:none">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="tx-wrap">
+  <div class="tx-head">
+    <h1>Transactions</h1>
+    <a class="btn btn-primary" href="/payment">+ New Payment</a>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tab-payments" onclick="switchTab('payments')">💳 Payments</button>
+    <button class="tab" id="tab-orders"   onclick="switchTab('orders')">📦 Orders</button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-row" id="summaryRow">
+    <div class="sum-card"><div class="sum-label">Total Payments</div><div class="sum-val" id="sum-total">—</div></div>
+    <div class="sum-card"><div class="sum-label">Successful</div><div class="sum-val text-green" id="sum-ok">—</div></div>
+    <div class="sum-card"><div class="sum-label">Refunded</div><div class="sum-val text-yellow" id="sum-ref">—</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <input class="search-box" id="searchBox" placeholder="Search by Payment ID or email…"/>
+    <select class="filter-select" id="statusFilter" onchange="loadData()">
+      <option value="">All Statuses</option>
+      <option value="captured">Captured</option>
+      <option value="refunded">Refunded</option>
+      <option value="failed">Failed</option>
+    </select>
+    <select class="filter-select" id="methodFilter" onchange="loadData()">
+      <option value="">All Methods</option>
+      <option value="upi">UPI</option>
+      <option value="card">Card</option>
+      <option value="netbanking">Netbanking</option>
+      <option value="wallet">Wallet</option>
+      <option value="emi">EMI</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" onclick="resetFilters()">Clear</button>
+  </div>
+
+  <!-- Payments Table -->
+  <div id="paymentsPanel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Payment ID</th>
+          <th>Customer</th>
+          <th>Amount</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr></thead>
+        <tbody id="payBody"><tr><td colspan="7" style="text-align:center;padding:40px"><div class="spinner" style="margin:0 auto"></div></td></tr></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="payPag"></div>
+  </div>
+
+  <!-- Orders Table -->
+  <div id="ordersPanel" style="display:none">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Order ID</th>
+          <th>Customer</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Description</th>
+          <th>Date</th>
+        </tr></thead>
+        <tbody id="ordBody"><tr><td colspan="6" style="text-align:center;padding:40px"><div class="spinner" style="margin:0 auto"></div></td></tr></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="ordPag"></div>
+  </div>
+</div>
+
+<!-- Refund Modal -->
+<div class="modal-overlay" id="refundModal">
+  <div class="modal">
+    <div class="modal-title">Issue Refund</div>
+    <div class="modal-sub" id="refModal-sub">Refund for payment</div>
+    <div class="form-group">
+      <label class="form-label">Refund Amount (₹) — leave blank for full refund</label>
+      <input id="refAmount" class="form-input" type="number" placeholder="Full refund if empty" min="1"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Reason</label>
+      <input id="refReason" class="form-input" type="text" placeholder="Customer request / duplicate / etc."/>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-danger" id="refConfirm" onclick="confirmRefund()">Confirm Refund</button>
+      <button class="btn btn-ghost"  onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script>
+requireAuth();
+
+let currentTab = 'payments';
+let payPage = 1, ordPage = 1;
+let activePaymentId = null, activeMaxAmount = 0;
+
+// ── Tab switch ──
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-payments').classList.toggle('active', tab === 'payments');
+  document.getElementById('tab-orders').classList.toggle('active', tab === 'orders');
+  document.getElementById('paymentsPanel').style.display = tab === 'payments' ? '' : 'none';
+  document.getElementById('ordersPanel').style.display   = tab === 'orders'   ? '' : 'none';
+  loadData();
+}
+
+// ── Load data ──
+async function loadData() {
+  currentTab === 'payments' ? await loadPayments() : await loadOrders();
+}
+
+async function loadPayments() {
+  const status = document.getElementById('statusFilter').value;
+  const method = document.getElementById('methodFilter').value;
+  const search = document.getElementById('searchBox').value.trim();
+
+  let url = `/payments?page=${payPage}&limit=10`;
+  if (status) url += `&status=${status}`;
+  if (method) url += `&method=${method}`;
+  if (search) url += `&search=${encodeURIComponent(search)}`;
+
+  const tbody = document.getElementById('payBody');
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px"><div class="spinner" style="margin:0 auto"></div></td></tr>';
+
+  const res = await API.get(url);
+  if (!res?.ok) { toast('Failed to load payments', 'error'); return; }
+
+  const { payments, pagination } = res.data;
+
+  // Update summary
+  document.getElementById('sum-total').textContent = pagination.total;
+  const ok  = payments.filter(p => p.status === 'captured').length;
+  const ref = payments.filter(p => p.status === 'refunded').length;
+  document.getElementById('sum-ok').textContent  = ok;
+  document.getElementById('sum-ref').textContent = ref;
+
+  if (payments.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-ic">💳</div><div class="empty-t">No payments found</div><p>Try adjusting your filters</p></div></td></tr>`;
+    document.getElementById('payPag').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = payments.map(p => {
+    const cust = p.order?.customerName || p.email || '—';
+    const canRefund = p.status === 'captured';
+    return `
+      <tr>
+        <td><code style="font-size:12px;color:var(--blue)">${p.razorpayPaymentId}</code></td>
+        <td>${cust}</td>
+        <td><strong style="color:var(--green)">${rupees(p.amountInRupees)}</strong></td>
+        <td>${methodIcon(p.method)} ${p.method||'—'}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td style="color:var(--muted);font-size:13px">${fmtDate(p.createdAt)}</td>
+        <td>${canRefund
+          ? `<button class="btn btn-sm btn-danger" onclick="openRefund('${p.razorpayPaymentId}',${p.amountInRupees})">Refund</button>`
+          : `<span style="font-size:12px;color:var(--muted)">—</span>`}
+        </td>
+      </tr>`;
+  }).join('');
+
+  renderPagination('payPag', pagination, (p) => { payPage = p; loadPayments(); });
+}
+
+async function loadOrders() {
+  const status = document.getElementById('statusFilter').value;
+  let url = `/payments/orders?page=${ordPage}&limit=10`;
+  if (status) url += `&status=${status}`;
+
+  const tbody = document.getElementById('ordBody');
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px"><div class="spinner" style="margin:0 auto"></div></td></tr>';
+
+  const res = await API.get(url);
+  if (!res?.ok) { toast('Failed to load orders', 'error'); return; }
+
+  const { orders, pagination } = res.data;
+
+  if (orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-ic">📦</div><div class="empty-t">No orders yet</div><p>Create a payment to generate an order</p></div></td></tr>';
+    document.getElementById('ordPag').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = orders.map(o => `
+    <tr>
+      <td><code style="font-size:12px;color:var(--blue)">${o.razorpayOrderId}</code></td>
+      <td>${o.customerName||'—'}</td>
+      <td><strong>${rupees(o.amountInRupees)}</strong></td>
+      <td>${statusBadge(o.status)}</td>
+      <td style="color:var(--muted);font-size:13px">${o.description||'—'}</td>
+      <td style="color:var(--muted);font-size:13px">${fmtDate(o.createdAt)}</td>
+    </tr>`).join('');
+
+  renderPagination('ordPag', pagination, (p) => { ordPage = p; loadOrders(); });
+}
+
+// ── Pagination ──
+function renderPagination(id, pg, cb) {
+  const el = document.getElementById(id);
+  if (pg.pages <= 1) { el.innerHTML = ''; return; }
+  let html = `<button class="pg-btn" onclick="(${cb.toString()})(${pg.page-1})" ${pg.page<=1?'disabled':''}>← Prev</button>`;
+  for (let i = 1; i <= pg.pages; i++) {
+    if (pg.pages > 7 && Math.abs(i - pg.page) > 2 && i !== 1 && i !== pg.pages) continue;
+    html += `<button class="pg-btn ${i===pg.page?'active':''}" onclick="(${cb.toString()})(${i})">${i}</button>`;
+  }
+  html += `<button class="pg-btn" onclick="(${cb.toString()})(${pg.page+1})" ${pg.page>=pg.pages?'disabled':''}>Next →</button>`;
+  html += `<span class="pg-info">${pg.total} total</span>`;
+  el.innerHTML = html;
+}
+
+// ── Refund ──
+function openRefund(paymentId, maxAmount) {
+  activePaymentId = paymentId;
+  activeMaxAmount = maxAmount;
+  document.getElementById('refModal-sub').textContent = `Payment: ${paymentId} · Max: ${rupees(maxAmount)}`;
+  document.getElementById('refAmount').value = '';
+  document.getElementById('refReason').value = '';
+  document.getElementById('refundModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('refundModal').classList.remove('open');
+  activePaymentId = null;
+}
+async function confirmRefund() {
+  if (!activePaymentId) return;
+  const amt    = parseFloat(document.getElementById('refAmount').value) || null;
+  const reason = document.getElementById('refReason').value.trim() || 'Merchant refund';
+  const btn    = document.getElementById('refConfirm');
+
+  if (amt && amt > activeMaxAmount) { toast(`Max refund is ${rupees(activeMaxAmount)}`, 'error'); return; }
+
+  btn.disabled = true; btn.textContent = 'Processing…';
+
+  const res = await API.post(`/payments/refund/${activePaymentId}`, { amount: amt, reason });
+  if (res?.ok) {
+    toast('Refund initiated successfully!', 'success');
+    closeModal();
+    loadPayments();
+  } else {
+    toast(res?.data?.message || 'Refund failed', 'error');
+  }
+  btn.disabled = false; btn.textContent = 'Confirm Refund';
+}
+
+// ── Filters ──
+function resetFilters() {
+  document.getElementById('statusFilter').value = '';
+  document.getElementById('methodFilter').value = '';
+  document.getElementById('searchBox').value    = '';
+  payPage = 1; ordPage = 1;
+  loadData();
+}
+
+// Search debounce
+let searchTimer;
+document.getElementById('searchBox').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadData, 400);
+});
+
+// Close modal on overlay click
+document.getElementById('refundModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// Initial load
+loadData();
+</script>
+</body>
+</html>
